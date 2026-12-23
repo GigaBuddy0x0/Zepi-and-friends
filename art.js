@@ -30,23 +30,61 @@ function planet(n){
  }
  ctx.putImageData(im,0,0);planetCache[n]=c;return c;
 }
+// Landscape plate for the opening spread. Every mark is static.
+function landscape(ctx,w,h){
+ ctx.fillStyle='#b9b9d1';
+ ctx.fillRect(0,0,w,h);
+ ctx.save();
+ ctx.strokeStyle='#777b99';
+ ctx.lineWidth=.85;
+ for(let i=0;i<2;i++){
+  ctx.beginPath();
+  ctx.ellipse(w*.55,h*.29,w*(.72+i*.26),h*(.27+i*.12),-.31,0,Math.PI*2);
+  ctx.stroke();
+ }
+ for(let i=0;i<50;i++){
+  const x=hash(i,8)*w,y=hash(i,17)*h*.77;
+  ctx.fillStyle='#686d88';
+  ctx.fillRect(x,y,1.4,1.4);
+  if(i%13===0){ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5)}
+ }
+ // A distant moon, shaded with the linework of a printed atlas.
+ const mx=w*.20,my=h*.24,mr=Math.min(w,h)*.085;
+ ctx.save();
+ ctx.beginPath();ctx.arc(mx,my,mr,0,Math.PI*2);ctx.clip();
+ ctx.fillStyle='#ebeadf';ctx.fillRect(mx-mr,my-mr,mr*2,mr*2);
+ ctx.strokeStyle='#868ba0';
+ for(let i=-mr;i<mr*2;i+=3){
+  ctx.beginPath();ctx.moveTo(mx+i,my-mr);
+  ctx.quadraticCurveTo(mx+i-mr*.65,my,mx+i+mr*.8,my+mr);ctx.stroke();
+ }
+ ctx.restore();
+ for(let layer=0;layer<3;layer++){
+  ctx.beginPath();ctx.moveTo(0,h);
+  for(let x=0;x<=w+2;x+=2){
+   const u=x/w,ridge=terrain(u*5+layer*7,4)*.26+noise(u*30,layer)*.055;
+   ctx.lineTo(x,h*(.90+layer*.095-ridge+.10*Math.sin(u*6+layer*.7)));
+  }
+  ctx.lineTo(w,h);ctx.fillStyle=['#9899b2','#70778f','#424a62'][layer];ctx.fill();
+ }
+ ctx.restore();
+}
 function scene(canvas){
- const w=canvas.width=canvas.clientWidth* Math.min(devicePixelRatio,1.5),h=canvas.height=canvas.clientHeight*Math.min(devicePixelRatio,1.5);
+ const w=canvas.clientWidth,h=canvas.clientHeight;
  if(!w||!h)return;
- const ctx=canvas.getContext('2d'),hero=canvas.hasAttribute('data-hero'),n=Number(canvas.dataset.planet||0);
- let grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,hero?'#0c1527':'#111b2b');grad.addColorStop(.64,hero?'#1e254e':'#101729');grad.addColorStop(1,hero?'#242348':'#121b2c');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
- // Soft dust clouds across the orbital background.
- for(let i=0;i<38;i++){const x=w*(hero?.40+hash(i,8)*.72:hash(i,8)),y=h*(.2+hash(i,3)*.74),r=h*(.09+hash(i,2)*.35);grad=ctx.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,hero?'rgba(130,100,204,.09)':'rgba(98,116,169,.06)');grad.addColorStop(1,'transparent');ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,2*r,2*r);}
- for(let i=0;i<w*h/240;i++){const x=hash(i,24)*w,y=hash(i,15)*h;ctx.fillStyle='rgba(200,218,255,'+(.18+hash(i,5)*.66)+')';ctx.beginPath();ctx.arc(x,y,.37+hash(i,7)*.9,0,Math.PI*2);ctx.fill();if(i%91===0){ctx.fillRect(x-3,y-.47,6,.94);ctx.fillRect(x-.47,y-3,.94,6)}}
- if(hero){
- for(let layer=0;layer<3;layer++){ctx.beginPath();ctx.moveTo(0,h);for(let x=0;x<=w+3;x+=3){const v=x/w;const mountain=terrain(v*7+layer*7,4)*.26+noise(v*31,layer)*.07;ctx.lineTo(x,h*(1.02+layer*.061-mountain-(Math.cos(v*10+layer)*.5+.5)*.08))}ctx.lineTo(w,h);ctx.fillStyle=['#49416c','#302f50','#1d233a'][layer];ctx.fill()}
- grad=ctx.createLinearGradient(0,0,w,0);grad.addColorStop(0,'rgba(9,17,32,.97)');grad.addColorStop(.39,'rgba(10,18,33,.84)');grad.addColorStop(.68,'transparent');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
- }else{
- const r=Math.min(w*.27,h*.38),x=w*.51,y=h*.52;
- grad=ctx.createRadialGradient(x,y,r*.84,x,y,r*1.6);grad.addColorStop(0,stations[n].color+'32');grad.addColorStop(1,'transparent');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
- ctx.save();ctx.translate(x,y);ctx.rotate(-.30);ctx.strokeStyle=stations[n].color+'42';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,r*1.64,r*.41,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ const scale=Math.min(devicePixelRatio,2);
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+ if(canvas.hasAttribute('data-hero')){landscape(ctx,w,h);return}
+ const n=Number(canvas.dataset.planet),r=Math.min(w*.24,h*[.36,.28,.33,.31,.36][n]),x=w*.5,y=h*.5;
  ctx.drawImage(planet(n),x-r,y-r,r*2,r*2);
- if(n===3||n===4){ctx.save();ctx.translate(x,y);ctx.rotate(-.30);for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(0,0,r*(1.18+i*.052),r*(.27+i*.012),0,0,Math.PI);ctx.strokeStyle=stations[n].color+(i%3?'86':'40');ctx.lineWidth=r*.023;ctx.stroke()}ctx.restore()}
+ if(n===3||n===4){
+  ctx.save();ctx.translate(x,y);ctx.rotate(-.30);
+  for(let i=0;i<9;i++){
+   ctx.beginPath();ctx.ellipse(0,0,r*(1.18+i*.052),r*(.27+i*.012),0,0,Math.PI);
+   ctx.strokeStyle=stations[n].color+(i%3?'86':'40');ctx.lineWidth=r*.023;ctx.stroke();
+  }
+  ctx.restore();
  }
 }
 const sceneObserver=new ResizeObserver(entries=>entries.forEach(e=>scene(e.target)));

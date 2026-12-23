@@ -1,2 +1,67 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090e1b"><title>Mission 05 — Les découvertes miraculeuses</title><link rel="stylesheet" href="./style.css"><script defer src="./content.js"></script><script defer src="./tests.js"></script><script defer src="./art.js"></script><script defer src="./script.js"></script></head><body><a class="skip" href="#main">Aller au contenu</a><header><div class="top"><a class="brand" href="#accueil"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="13" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="21" cy="21" rx="21" ry="6" transform="rotate(-35 21 21)" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="8" r="3" fill="currentColor"/></svg>MISSION <strong>05</strong></a><nav aria-label="Navigation principale"></nav><span class="online"><i></i>SYSTÈME EN LIGNE</span></div></header><main id="main" tabindex="-1"></main><footer><span>MISSION 05 <b>/</b> FRANÇAIS · 6ᵉ</span><a href="#guide">Guide de l’expédition ↗</a></footer><noscript>Active JavaScript pour lancer les activités.</noscript></body></html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151821">
+  <title>Mission 05 — Les découvertes miraculeuses</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./content.js"></script>
+  <script defer src="./tests.js"></script>
+  <script defer src="./art.js"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+
+  <!-- Apply the same mint palette to all five original Zépi images. -->
+  <svg width="0" height="0" aria-hidden="true" class="palette">
+    <defs>
+      <filter id="zepi-mint" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" result="mint" type="matrix" values="
+           1.00  0.10 -0.10  0  0
+           0.04  0.22  0.74  0  0
+           0.12  0.17  0.71  0  0
+           0     0     0     1  0" />
+        <!-- Keep the original dark eyes, pink smile and bright antenna tips. -->
+        <feColorMatrix in="SourceGraphic" result="blueAreas" type="matrix" values="
+           0  0  0  0  0
+           0  0  0  0  0
+           0  0  0  0  0
+          -6  0  6  0  0" />
+        <feColorMatrix in="SourceGraphic" result="midtones" type="matrix" values="
+           0  0  0  0  0
+           0  0  0  0  0
+           0  0  0  0  0
+           6  0  0  0 -1" />
+        <feComposite in="mint" in2="blueAreas" operator="in" />
+        <feComposite in2="midtones" operator="in" />
+        <feComposite in2="SourceGraphic" operator="over" />
+      </filter>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="top">
+      <a class="brand" href="#accueil">
+        <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="21" cy="21" r="13" />
+          <ellipse cx="21" cy="21" rx="21" ry="6" transform="rotate(-35 21 21)" />
+          <circle cx="32" cy="8" r="3" fill="currentColor" stroke="none" />
+        </svg>
+        MISSION <strong>05</strong>
+      </a>
+      <nav aria-label="Navigation principale"></nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer>
+    <span>Mission 05 · Français · 6ᵉ</span>
+    <a href="#guide">Guide de l’expédition ↗</a>
+  </footer>
+
+  <noscript>Active JavaScript pour lancer les activités.</noscript>
+</body>
+</html>
